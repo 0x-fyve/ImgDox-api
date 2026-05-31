@@ -31,6 +31,8 @@ class CropSerializer(serializers.Serializer):
 class TransformationSerializer(serializers.Serializer):
 
     resize = Resizeserializer(required=False)
+    
+    crop = CropSerializer(required=False)
 
     rotate = serializers.IntegerField(required=False)
 

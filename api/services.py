@@ -137,6 +137,17 @@ def apply_transformations(image_path, transformations):
             resize_data["height"]
         )
 
+    if transformations.get("crop"):
+        crop_data = transformations["crop"]    
+
+        current_path = crop_image(
+            current_path,
+            crop_data["width"],
+            crop_data["height"],
+            crop_data["x"],
+            crop_data["y"],
+        )
+
     if transformations.get("rotate"):
 
         current_path = rotate_image(
