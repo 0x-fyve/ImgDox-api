@@ -5,8 +5,9 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 from django.shortcuts import  get_object_or_404
 import os
+from django.conf import settings
 
-from .models import Image
+from .models import Image, Edit
 from .serializers import Imageserializer, Resizeserializer, Rotateserializer, FormatSerializer, CropSerializer, TransformationSerializer
 from .services import resize_image, rotate_image, grayscale_image, sepia_image, convert_image_format,crop_image, apply_transformations
 # Create your views here.
@@ -240,7 +241,18 @@ class TransformImageView(APIView):
                 f"/media/uploads/{filename}"
             )
 
+            relative_path = os.path.relpath(
+                transformed_path,
+                settings.MEDIA_ROOT
+            )
+
+            edit_image = Edit.objects.create(
+                user=request.user,
+                image=relative_path
+            )
+
             return Response({
+                "id": edit_image.id,
                 "transformed_image": image_url
             })
 
