@@ -36,7 +36,23 @@ class ListImagesView(APIView):
 
         serializer = Imageserializer(images, many=True)
 
-        return Response(serializer.data)
+        page = int(request.GET.get("page", 1))
+        limit = int(request.GET.get("limit", 10))
+        if limit > 50:
+            limit = 50
+
+        start = (page - 1) * limit
+        end = start + limit
+
+        total = images.count()
+        data = images[start:end]
+
+        return Response({
+            "page": page,
+            "limit": limit,
+            "total": total,
+            },
+            serializer.data)
     
 class RetrieveImagesView(APIView):
     permission_classes = [IsAuthenticated]
