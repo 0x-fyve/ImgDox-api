@@ -7,10 +7,16 @@ from django.shortcuts import  get_object_or_404
 import os
 from django.conf import settings
 
+
 from .models import Image, Edit
 from .serializers import Imageserializer, Resizeserializer, Rotateserializer, FormatSerializer, CropSerializer, TransformationSerializer
 from .services import resize_image, rotate_image, grayscale_image, sepia_image, convert_image_format,crop_image, apply_transformations
 # Create your views here.
+
+from rest_framework.throttling import UserRateThrottle
+
+class TransformThrottle(UserRateThrottle):
+    scope = "transform"
 
 class UploadImageView(APIView):
     permission_classes = [IsAuthenticated]
@@ -56,6 +62,7 @@ class ListImagesView(APIView):
     
 class RetrieveImagesView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [TransformThrottle]
 
     def get(self, request, pk):
         image = get_object_or_404(Image, id=pk, user=request.user)
@@ -66,6 +73,7 @@ class RetrieveImagesView(APIView):
     
 class ResizeImageView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [TransformThrottle]
 
     def post(self, request, pk):
         image = get_object_or_404(Image, id=pk, user=request.user)
@@ -91,6 +99,7 @@ class ResizeImageView(APIView):
             
 class RotateImageView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [TransformThrottle]
 
     def post(self, request, pk):
 
@@ -121,6 +130,7 @@ class RotateImageView(APIView):
 
 class GrayscaleImageView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [TransformThrottle]
 
     def post(self, request, pk):
         image = get_object_or_404(
@@ -141,6 +151,7 @@ class GrayscaleImageView(APIView):
     
 class SepiaImageView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [TransformThrottle]
 
     def post(self, request, pk):
         image = get_object_or_404(
@@ -161,6 +172,7 @@ class SepiaImageView(APIView):
 
 class ConvertFormatView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [TransformThrottle]
 
     def post(self, request, pk):
 
@@ -194,6 +206,7 @@ class ConvertFormatView(APIView):
     
 class CropImageView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [TransformThrottle]
 
     def post(self, request, pk):
 
@@ -231,6 +244,7 @@ class CropImageView(APIView):
 
 class TransformImageView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [TransformThrottle]
 
     def post(self, request, pk):
 
